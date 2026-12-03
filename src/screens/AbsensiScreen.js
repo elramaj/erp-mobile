@@ -18,6 +18,9 @@ import TipePickerModal from "../components/absensi/TipePickerModal";
 import { getTipeIcon, getTipeLabel } from "../constants/absensi";
 import useLokasiAbsensi from "../hooks/useLokasiAbsensi";
 import api from "../services/api";
+import useAttachments from "../hooks/useAttachments";
+import { Kartu, Lencana, Tombol } from "../components/ui";
+import { warna } from "../theme";
 import styles from "./AbsensiScreen.styles";
 
 export default function AbsensiScreen() {
@@ -34,10 +37,14 @@ export default function AbsensiScreen() {
   const [foto, setFoto] = useState(null);
   const [tipeAbsensi, setTipeAbsensi] = useState("masuk_kantor");
   const [catatan, setCatatan] = useState("");
+  const [alasanLuar, setAlasanLuar] = useState("");
+  const [alasanLembur, setAlasanLembur] = useState("");
+  const [kirimLembur, setKirimLembur] = useState(false);
   const [namaTujuan, setNamaTujuan] = useState("");
   const [showTipePicker, setShowTipePicker] = useState(false);
   const [selectedVisitId, setSelectedVisitId] = useState(null);
   const cameraRef = useRef(null);
+  const bukti = useAttachments();
 
   useEffect(() => {
     loadStatus();
@@ -113,7 +120,7 @@ export default function AbsensiScreen() {
         foto: `data:image/jpeg;base64,${foto.base64}`,
         lat: loc.coords.latitude,
         lng: loc.coords.longitude,
-        lokasi_valid: lokasiValid ? 1 : 0,
+        alasan_luar: alasanLuar,
         tipe: tipeAbsensi,
         catatan: catatan,
         nama_tujuan: namaTujuan,
@@ -126,10 +133,16 @@ export default function AbsensiScreen() {
       const res = await api(endpoint, "POST", payload);
 
       if (res.success) {
-        Alert.alert("Berhasil!", res.message);
+        Alert.alert(
+          "Berhasil!",
+          res.message +
+            (res.perlu_persetujuan ? "\n\nAbsen ini menunggu persetujuan atasan." : "") +
+            (res.lembur_status === "terdeteksi" ? `\n\nLembur ${res.lembur_menit} menit terdeteksi. Ajukan alasannya di halaman Absensi agar dihitung.` : ""),
+        );
         setFoto(null);
         setMode(null);
         setCatatan("");
+        setAlasanLuar("");
         setNamaTujuan("");
         setSelectedVisitId(null);
         setTipeAbsensi("masuk_kantor");
@@ -254,6 +267,20 @@ export default function AbsensiScreen() {
             multiline
           />
         </View>
+
+        {mode === "checkin" && (tipeAbsensi === "wfh" || (tipeAbsensi === "masuk_kantor" && !lokasiValid && jarakMeter !== null)) && (
+          <View style={[styles.card, { borderColor: "#fcd34d", borderWidth: 1, backgroundColor: "#fffbeb" }]}>
+            <Text style={styles.cardLabel}>Alasan * (perlu persetujuan atasan)</Text>
+            <TextInput
+              style={[styles.inputField, { height: 70, textAlignVertical: "top" }]}
+              placeholder={tipeAbsensi === "wfh" ? "Alasan WFH..." : "Kenapa absen di luar kantor?"}
+              placeholderTextColor="#9ca3af"
+              value={alasanLuar}
+              onChangeText={setAlasanLuar}
+              multiline
+            />
+          </View>
+        )}
 
         {/* Status Lokasi */}
         <View
@@ -441,6 +468,87 @@ export default function AbsensiScreen() {
           <Text style={styles.belumAbsen}>Belum absen hari ini</Text>
         )}
       </View>
+
+      {absensi?.status_persetujuan && (
+        <Kartu
+          aksen={absensi.status_persetujuan === "disetujui" ? warna.sukses : absensi.status_persetujuan === "ditolak" ? warna.bahaya : warna.peringatan}
+        >
+          <Text style={{ fontWeight: "700", color: warna.teks }}>Persetujuan absen luar kantor</Text>
+          <View style={{ marginTop: 6 }}>
+            <Lencana
+              teks={absensi.status_persetujuan === "menunggu" ? "Menunggu atasan" : absensi.status_persetujuan === "disetujui" ? "Disetujui" : "Ditolak"}
+              warnaKey={absensi.status_persetujuan === "disetujui" ? "hijau" : absensi.status_persetujuan === "ditolak" ? "merah" : "kuning"}
+            />
+          </View>
+          {absensi.catatan_persetujuan ? <Text style={{ marginTop: 6, color: warna.teksSedang, fontSize: 12 }}>{absensi.catatan_persetujuan}</Text> : null}
+        </Kartu>
+      )}
+
+      {absensi?.lembur_status === "terdeteksi" && (
+        <Kartu aksen={warna.info}>
+          <Text style={{ fontWeight: "700", color: warna.teks }}>Lembur terdeteksi: {absensi.lembur_menit} menit</Text>
+          <Text style={{ color: warna.teksSedang, fontSize: 12, marginVertical: 6 }}>
+            Lembur baru dihitung setelah Anda ajukan dan atasan menyetujui.
+          </Text>
+          <TextInput
+            style={[styles.inputField, { height: 70, textAlignVertical: "top" }]}
+            placeholder="Pekerjaan yang dikerjakan saat lembur..."
+            placeholderTextColor="#9ca3af"
+            value={alasanLembur}
+            onChangeText={setAlasanLembur}
+            multiline
+          />
+          <Text style={{ marginTop: 10, fontSize: 12, color: warna.teksSedang }}>Foto bukti (opsional, maksimal 3)</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 6 }}>
+            {bukti.attachments.map((f) => (
+              <TouchableOpacity key={f.id} onPress={() => bukti.removeAttachment(f.id)}>
+                <Image source={{ uri: f.uri }} style={{ width: 64, height: 64, borderRadius: 8 }} />
+              </TouchableOpacity>
+            ))}
+          </View>
+          {bukti.attachments.length < 3 && (
+            <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+              <Tombol label="Kamera" ikon="camera-outline" varian="garis" onPress={bukti.pickFromCamera} style={{ flex: 1 }} />
+              <Tombol label="Galeri" ikon="image-outline" varian="garis" onPress={bukti.pickFromGallery} style={{ flex: 1 }} />
+            </View>
+          )}
+          <Tombol
+            label="Ajukan Lembur"
+            ikon="send"
+            loading={kirimLembur}
+            style={{ marginTop: 10 }}
+            onPress={async () => {
+              setKirimLembur(true);
+              try {
+                const fd = new FormData();
+                fd.append("alasan", alasanLembur);
+                bukti.attachments.slice(0, 3).forEach((f, i) => {
+                  fd.append(`bukti[${i}]`, { uri: f.uri, name: f.name, type: f.mimeType });
+                });
+                const r = await api(`/absensi/${absensi.id}/lembur`, "POST", fd, true);
+                if (r.success) {
+                  setAlasanLembur("");
+                  bukti.resetAttachments();
+                  Alert.alert("Berhasil", r.message);
+                  loadStatus();
+                } else {
+                  const pesan = r.errors ? Object.values(r.errors)[0]?.[0] : null;
+                  Alert.alert("Gagal", pesan ?? r.message ?? "Gagal mengajukan lembur");
+                }
+              } catch (e) {
+                Alert.alert("Error", "Gagal mengajukan lembur");
+              } finally {
+                setKirimLembur(false);
+              }
+            }}
+          />
+        </Kartu>
+      )}
+      {absensi?.lembur_status && absensi.lembur_status !== "terdeteksi" && (
+        <Kartu>
+          <Text style={{ color: warna.teks }}>Lembur {absensi.lembur_menit} menit: <Text style={{ fontWeight: "700" }}>{absensi.lembur_status}</Text></Text>
+        </Kartu>
+      )}
 
       {/* Tombol Check-In / Check-Out Utama */}
       <View style={{ marginHorizontal: 16, marginBottom: 12 }}>

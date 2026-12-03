@@ -6,20 +6,18 @@ import { createStackNavigator } from "@react-navigation/stack";
 import { registerRootComponent } from "expo";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect, useState } from "react";
-import {
-  Alert,
-  Image,
-  StatusBar,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import { Image, StatusBar, View } from "react-native";
 import { SafeAreaProvider, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import AbsensiScreen from "./src/screens/AbsensiScreen";
 import GudangScreen from "./src/screens/GudangScreen";
 import IzinScreen from "./src/screens/IzinScreen";
 import LoginScreen from "./src/screens/LoginScreen";
+import AkunScreen from "./src/screens/AkunScreen";
+import BerandaScreen from "./src/screens/BerandaScreen";
+import PersetujuanScreen from "./src/screens/PersetujuanScreen";
+import { IzinContext, bisa } from "./src/hooks/useIzin";
+import api from "./src/services/api";
 
 SplashScreen.preventAutoHideAsync();
 SplashScreen.setOptions({
@@ -30,141 +28,62 @@ SplashScreen.setOptions({
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
 
-const ROLE_GUDANG = [1, 2, 3, 4, 11];
 
-function HeaderTitle({ user, title }) {
+function ikonTab(nama) {
+  return ({ color, focused }) => (
+    <Ionicons name={focused ? nama : `${nama}-outline`} size={22} color={color} />
+  );
+}
+
+function MainTabs({ onLogout, user, izin }) {
+  const insets = useSafeAreaInsets();
+  // Menu mengikuti hak akses yang sama dengan web (dikirim server lewat /me).
+  const bisaGudang = bisa(izin, "gudang");
+  const bisaSetujui = bisa(izin, "absensi.setujui");
+
   return (
-    <View style={{ flexDirection: "column", justifyContent: "center" }}>
-      <Text
-        style={{
-          color: "white",
-          fontSize: 15,
-          fontWeight: "800",
-          lineHeight: 18,
+    <IzinContext.Provider value={izin}>
+      <Tab.Navigator
+        screenOptions={{
+          tabBarActiveTintColor: "#dc2626",
+          tabBarInactiveTintColor: "#9ca3af",
+          tabBarStyle: {
+            backgroundColor: "white",
+            borderTopWidth: 1,
+            borderTopColor: "#f3f4f6",
+            paddingBottom: 8 + insets.bottom,
+            paddingTop: 8,
+            height: 64 + insets.bottom,
+          },
+          tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+          headerStyle: { backgroundColor: "#dc2626" },
+          headerTintColor: "white",
+          headerTitleStyle: { fontWeight: "800" },
         }}
       >
-        {title}
-      </Text>
-      {user && (
-        <Text
-          style={{
-            color: "rgba(255,255,255,0.8)",
-            fontSize: 11,
-            lineHeight: 14,
-            marginTop: 1,
-          }}
-        >
-          {user.name} · {user.company ?? "-"}
-        </Text>
-      )}
-    </View>
-  );
-}
-
-function LogoutButton({ onLogout }) {
-  const handleLogout = () => {
-    Alert.alert("Logout", "Yakin ingin keluar?", [
-      { text: "Batal", style: "cancel" },
-      { text: "Logout", style: "destructive", onPress: onLogout },
-    ]);
-  };
-
-  return (
-    <TouchableOpacity
-      onPress={handleLogout}
-      style={{
-        marginRight: 16,
-        paddingHorizontal: 10,
-        paddingVertical: 6,
-        backgroundColor: "rgba(0,0,0,0.2)",
-        borderRadius: 8,
-      }}
-    >
-      <Text style={{ color: "white", fontSize: 13, fontWeight: "700" }}>
-        Logout
-      </Text>
-    </TouchableOpacity>
-  );
-}
-
-function MainTabs({ onLogout, user }) {
-  const bisaAksesGudang = user && ROLE_GUDANG.includes(Number(user.role_id));
-  const insets = useSafeAreaInsets();
-
-  return (
-    <Tab.Navigator
-      screenOptions={{
-        tabBarActiveTintColor: "#dc2626",
-        tabBarInactiveTintColor: "#9ca3af",
-        tabBarStyle: {
-          backgroundColor: "white",
-          borderTopWidth: 1,
-          borderTopColor: "#f3f4f6",
-          paddingBottom: 8 + insets.bottom,
-          paddingTop: 8,
-          height: 64 + insets.bottom,
-        },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: "600" },
-        headerStyle: { backgroundColor: "#dc2626" },
-        headerTintColor: "white",
-        headerTitleStyle: { fontWeight: "800" },
-        headerRight: () => <LogoutButton onLogout={onLogout} />,
-      }}
-    >
-      <Tab.Screen
-        name="Absensi"
-        component={AbsensiScreen}
-        options={{
-          headerTitle: () => <HeaderTitle user={user} title="Absensi" />,
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "time" : "time-outline"}
-              size={22}
-              color={color}
-            />
-          ),
-          tabBarLabel: "Absensi",
-        }}
-      />
-      <Tab.Screen
-        name="Izin"
-        component={IzinScreen}
-        options={{
-          headerTitle: () => <HeaderTitle user={user} title="Izin / Cuti" />,
-          tabBarIcon: ({ color, focused }) => (
-            <Ionicons
-              name={focused ? "document-text" : "document-text-outline"}
-              size={22}
-              color={color}
-            />
-          ),
-          tabBarLabel: "Izin",
-        }}
-      />
-      {bisaAksesGudang && (
-        <Tab.Screen
-          name="Gudang"
-          component={GudangScreen}
-          options={{
-            headerTitle: () => <HeaderTitle user={user} title="Gudang" />,
-            tabBarIcon: ({ color, focused }) => (
-              <Ionicons
-                name={focused ? "cube" : "cube-outline"}
-                size={22}
-                color={color}
-              />
-            ),
-            tabBarLabel: "Gudang",
-          }}
-        />
-      )}
-    </Tab.Navigator>
+        <Tab.Screen name="Beranda" options={{ headerShown: false, tabBarIcon: ikonTab("home") }}>
+          {(props) => <BerandaScreen {...props} user={user} />}
+        </Tab.Screen>
+        <Tab.Screen name="Absensi" component={AbsensiScreen} options={{ tabBarIcon: ikonTab("time") }} />
+        <Tab.Screen name="Izin" component={IzinScreen} options={{ title: "Izin / Cuti", tabBarIcon: ikonTab("document-text") }} />
+        {bisaSetujui && (
+          <Tab.Screen name="Persetujuan" component={PersetujuanScreen} options={{ tabBarIcon: ikonTab("checkmark-done") }} />
+        )}
+        {bisaGudang && (
+          <Tab.Screen name="Gudang" component={GudangScreen} options={{ tabBarIcon: ikonTab("cube") }} />
+        )}
+        <Tab.Screen name="Akun" options={{ tabBarIcon: ikonTab("person") }}>
+          {() => <AkunScreen user={user} onLogout={onLogout} />}
+        </Tab.Screen>
+      </Tab.Navigator>
+    </IzinContext.Provider>
   );
 }
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [user, setUser] = useState(null);
+  const [izin, setIzin] = useState([]);
   const [appReady, setAppReady] = useState(false);
 
   useEffect(() => {
@@ -185,7 +104,8 @@ function App() {
         setUser(JSON.parse(userStr));
         setIsLoggedIn(true);
       }
-      await new Promise((resolve) => setTimeout(resolve, 2000));
+      if (token && userStr) await segarkanAkun();
+      await new Promise((resolve) => setTimeout(resolve, 800));
     } catch (err) {
       console.log("Error:", err);
     } finally {
@@ -193,11 +113,24 @@ function App() {
     }
   };
 
+  // Ambil profil + hak akses terbaru dari server (peran bisa berubah sejak login terakhir).
+  const segarkanAkun = async () => {
+    try {
+      const r = await api("/me");
+      if (r?.success) {
+        setUser(r.user);
+        setIzin(r.izin ?? []);
+        await AsyncStorage.setItem("user", JSON.stringify(r.user));
+      }
+    } catch (err) {}
+  };
+
   const handleLoginSuccess = async () => {
     try {
       const userStr = await AsyncStorage.getItem("user");
       if (userStr) setUser(JSON.parse(userStr));
     } catch (err) {}
+    await segarkanAkun();
     setIsLoggedIn(true);
   };
 
@@ -205,6 +138,7 @@ function App() {
     await AsyncStorage.removeItem("token");
     await AsyncStorage.removeItem("user");
     setUser(null);
+    setIzin([]);
     setIsLoggedIn(false);
   };
 
@@ -235,7 +169,7 @@ function App() {
         <Stack.Navigator screenOptions={{ headerShown: false }}>
           {isLoggedIn ? (
             <Stack.Screen name="Main">
-              {() => <MainTabs onLogout={handleLogout} user={user} />}
+              {() => <MainTabs onLogout={handleLogout} user={user} izin={izin} />}
             </Stack.Screen>
           ) : (
             <Stack.Screen name="Login">

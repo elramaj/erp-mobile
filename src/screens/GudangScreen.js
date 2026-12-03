@@ -1,10 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
+import { useFocusEffect } from "@react-navigation/native";
 import { useCameraPermissions } from "expo-camera";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   FlatList,
+  RefreshControl,
   ScrollView,
   Text,
   TextInput,
@@ -22,6 +24,7 @@ export default function GudangScreen() {
   const [tab, setTab] = useState("list");
   const [barang, setBarang] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanMode, setScanMode] = useState(null); // 'cari' | 'sn'
   const [scanResult, setScanResult] = useState(null);
@@ -48,9 +51,11 @@ export default function GudangScreen() {
   const [submitting, setSubmitting] = useState(false);
   const lastScanned = useRef(null);
 
-  useEffect(() => {
-    loadBarang();
-  }, []);
+  useFocusEffect(
+    useCallback(() => {
+      loadBarang();
+    }, [])
+  );
 
   const loadBarang = async () => {
     setLoading(true);
@@ -61,6 +66,18 @@ export default function GudangScreen() {
       Alert.alert("Error", "Gagal memuat data barang!");
     } finally {
       setLoading(false);
+    }
+  };
+
+  const onRefresh = async () => {
+    setRefreshing(true);
+    try {
+      const res = await api("/gudang");
+      if (res.success) setBarang(res.data);
+    } catch (err) {
+      Alert.alert("Error", "Gagal memuat data barang!");
+    } finally {
+      setRefreshing(false);
     }
   };
 
@@ -371,6 +388,14 @@ export default function GudangScreen() {
           ListEmptyComponent={
             <Text style={styles.emptyText}>Tidak ada barang ditemukan</Text>
           }
+          refreshControl={
+            <RefreshControl
+              refreshing={refreshing}
+              onRefresh={onRefresh}
+              colors={["#dc2626"]}
+              tintColor="#dc2626"
+            />
+          }
         />
       )}
     </View>
@@ -388,7 +413,8 @@ export default function GudangScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={{ marginBottom: 16 }}
+        style={{ height: 44, marginBottom: 16 }}
+        contentContainerStyle={{ alignItems: "center" }}
       >
         {barang.map((b) => (
           <TouchableOpacity
@@ -573,7 +599,8 @@ export default function GudangScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={{ marginBottom: 16 }}
+        style={{ height: 44, marginBottom: 16 }}
+        contentContainerStyle={{ alignItems: "center" }}
       >
         {barang.map((b) => (
           <TouchableOpacity
