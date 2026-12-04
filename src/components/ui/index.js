@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+import { ActivityIndicator, Image, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { bayangan, radius, warna } from "../../theme";
 
 export function Kartu({ judul, ikon, children, style, aksen }) {
@@ -101,6 +101,72 @@ export function Baris({ label, nilai, warnaNilai }) {
     <View style={{ flexDirection: "row", justifyContent: "space-between", paddingVertical: 6 }}>
       <Text style={{ color: warna.teksSedang, fontSize: 13 }}>{label}</Text>
       <Text style={{ color: warnaNilai ?? warna.teks, fontWeight: "600", fontSize: 13, flexShrink: 1, textAlign: "right" }}>{nilai}</Text>
+    </View>
+  );
+}
+
+// ---- Tambahan tahap 2 ----
+
+export function Segmen({ pilihan, aktif, onPilih }) {
+  return (
+    <View style={{ flexDirection: "row", backgroundColor: "#e5e7eb", borderRadius: radius.sedang, padding: 3, marginHorizontal: 16, marginBottom: 12 }}>
+      {pilihan.map((p) => {
+        const dipilih = p.key === aktif;
+        return (
+          <TouchableOpacity
+            key={p.key}
+            onPress={() => onPilih(p.key)}
+            style={{ flex: 1, paddingVertical: 9, borderRadius: radius.sedang - 3, alignItems: "center", backgroundColor: dipilih ? "white" : "transparent" }}
+          >
+            <Text style={{ fontWeight: "700", fontSize: 13, color: dipilih ? warna.utama : warna.teksSedang }}>
+              {p.label}
+              {p.jumlah ? `  (${p.jumlah})` : ""}
+            </Text>
+          </TouchableOpacity>
+        );
+      })}
+    </View>
+  );
+}
+
+export function Isian({ label, style, ...props }) {
+  return (
+    <View style={{ marginBottom: 12 }}>
+      {label ? <Text style={{ fontSize: 12, fontWeight: "600", color: warna.teksSedang, marginBottom: 4 }}>{label}</Text> : null}
+      <TextInput
+        placeholderTextColor={warna.teksRedup}
+        {...props}
+        style={[{ borderWidth: 1, borderColor: warna.garis, borderRadius: radius.sedang, paddingHorizontal: 12, paddingVertical: 10, fontSize: 14, color: warna.teks, backgroundColor: "white" }, style]}
+      />
+    </View>
+  );
+}
+
+/** Pemilih foto/berkas. `berkas` adalah hasil useAttachments(). */
+export function PilihBerkas({ berkas, maks = 1, izinkanPdf = false }) {
+  const penuh = berkas.attachments.length >= maks;
+  return (
+    <View style={{ marginBottom: 12 }}>
+      <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+        {berkas.attachments.map((f) => (
+          <TouchableOpacity key={f.id} onPress={() => berkas.removeAttachment(f.id)}>
+            {f.type === "image" ? (
+              <Image source={{ uri: f.uri }} style={{ width: 64, height: 64, borderRadius: 8 }} />
+            ) : (
+              <View style={{ width: 64, height: 64, borderRadius: 8, backgroundColor: warna.bahayaMuda, alignItems: "center", justifyContent: "center" }}>
+                <Ionicons name="document-text" size={26} color={warna.utama} />
+              </View>
+            )}
+          </TouchableOpacity>
+        ))}
+      </View>
+      {!penuh && (
+        <View style={{ flexDirection: "row", gap: 8, marginTop: 8 }}>
+          <Tombol label="Kamera" ikon="camera-outline" varian="garis" onPress={berkas.pickFromCamera} style={{ flex: 1 }} />
+          <Tombol label="Galeri" ikon="image-outline" varian="garis" onPress={berkas.pickFromGallery} style={{ flex: 1 }} />
+          {izinkanPdf && <Tombol label="PDF" ikon="document-outline" varian="garis" onPress={berkas.pickDocument} style={{ flex: 1 }} />}
+        </View>
+      )}
     </View>
   );
 }

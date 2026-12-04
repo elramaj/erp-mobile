@@ -20,9 +20,17 @@ export default function BerandaScreen({ user, navigation }) {
     try {
       const r = await api("/absensi/status");
       if (r.success) setAbsensi(r.absensi);
-      if (bisa(izin, "absensi.setujui")) {
-        const p = await api("/persetujuan/absensi");
-        if (p.success) setAntrian(p.data.luar.length + p.data.lembur.length);
+      const [pa, pi, pr] = await Promise.all([
+        bisa(izin, "absensi.setujui") ? api("/persetujuan/absensi") : null,
+        bisa(izin, "izin.review") ? api("/persetujuan/izin") : null,
+        bisa(izin, "reimburse.review") ? api("/persetujuan/reimburse") : null,
+      ]);
+      if (pa || pi || pr) {
+        setAntrian(
+          (pa?.success ? pa.data.luar.length + pa.data.lembur.length : 0) +
+            (pi?.success ? pi.data.length : 0) +
+            (pr?.success ? pr.data.length : 0),
+        );
       }
     } catch (e) {
       // diam: beranda hanya ringkasan
@@ -68,6 +76,23 @@ export default function BerandaScreen({ user, navigation }) {
           <Text style={{ color: warna.utama, fontWeight: "700" }}>Buka Absensi</Text>
           <Ionicons name="chevron-forward" size={16} color={warna.utama} />
         </TouchableOpacity>
+      </Kartu>
+
+      <Kartu judul="Pintasan" ikon="apps-outline">
+        <View style={{ flexDirection: "row", justifyContent: "space-between" }}>
+          {[
+            ["Izin", "document-text-outline", () => navigation.navigate("Lainnya", { screen: "Izin" })],
+            ["Reimburse", "receipt-outline", () => navigation.navigate("Lainnya", { screen: "Reimburse" })],
+            ["Proyek", "briefcase-outline", () => navigation.navigate("Lainnya", { screen: "Proyek" })],
+          ].map(([label, ikon, aksi]) => (
+            <TouchableOpacity key={label} onPress={aksi} activeOpacity={0.7} style={{ alignItems: "center", flex: 1 }}>
+              <View style={{ width: 48, height: 48, borderRadius: 14, backgroundColor: warna.utamaMuda, alignItems: "center", justifyContent: "center", marginBottom: 6 }}>
+                <Ionicons name={ikon} size={22} color={warna.utama} />
+              </View>
+              <Text style={{ fontSize: 12, fontWeight: "600", color: warna.teksSedang }}>{label}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
       </Kartu>
 
       {antrian !== null && (

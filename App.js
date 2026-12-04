@@ -16,6 +16,10 @@ import LoginScreen from "./src/screens/LoginScreen";
 import AkunScreen from "./src/screens/AkunScreen";
 import BerandaScreen from "./src/screens/BerandaScreen";
 import PersetujuanScreen from "./src/screens/PersetujuanScreen";
+import LainnyaScreen from "./src/screens/LainnyaScreen";
+import ReimburseScreen from "./src/screens/ReimburseScreen";
+import ProyekScreen from "./src/screens/ProyekScreen";
+import ProyekDetailScreen from "./src/screens/ProyekDetailScreen";
 import { IzinContext, bisa } from "./src/hooks/useIzin";
 import api from "./src/services/api";
 
@@ -27,6 +31,7 @@ SplashScreen.setOptions({
 
 const Stack = createStackNavigator();
 const Tab = createBottomTabNavigator();
+const LainnyaNav = createStackNavigator();
 
 
 function ikonTab(nama) {
@@ -35,11 +40,33 @@ function ikonTab(nama) {
   );
 }
 
+const opsiHeader = {
+  headerStyle: { backgroundColor: "#dc2626" },
+  headerTintColor: "white",
+  headerTitleStyle: { fontWeight: "800" },
+};
+
+// Tab "Lainnya": daftar menu, lalu halaman-halamannya (Izin, Reimburse, Proyek, Akun).
+function LainnyaStack({ user, onLogout }) {
+  return (
+    <LainnyaNav.Navigator screenOptions={opsiHeader}>
+      <LainnyaNav.Screen name="LainnyaMenu" component={LainnyaScreen} options={{ title: "Lainnya" }} />
+      <LainnyaNav.Screen name="Izin" component={IzinScreen} options={{ title: "Izin / Cuti" }} />
+      <LainnyaNav.Screen name="Reimburse" component={ReimburseScreen} />
+      <LainnyaNav.Screen name="Proyek" component={ProyekScreen} />
+      <LainnyaNav.Screen name="ProyekDetail" component={ProyekDetailScreen} options={({ route }) => ({ title: route.params?.nama ?? "Proyek" })} />
+      <LainnyaNav.Screen name="Akun" options={{ title: "Akun saya" }}>
+        {() => <AkunScreen user={user} onLogout={onLogout} />}
+      </LainnyaNav.Screen>
+    </LainnyaNav.Navigator>
+  );
+}
+
 function MainTabs({ onLogout, user, izin }) {
   const insets = useSafeAreaInsets();
   // Menu mengikuti hak akses yang sama dengan web (dikirim server lewat /me).
   const bisaGudang = bisa(izin, "gudang");
-  const bisaSetujui = bisa(izin, "absensi.setujui");
+  const bisaSetujui = bisa(izin, "absensi.setujui") || bisa(izin, "izin.review") || bisa(izin, "reimburse.review");
 
   return (
     <IzinContext.Provider value={izin}>
@@ -65,15 +92,14 @@ function MainTabs({ onLogout, user, izin }) {
           {(props) => <BerandaScreen {...props} user={user} />}
         </Tab.Screen>
         <Tab.Screen name="Absensi" component={AbsensiScreen} options={{ tabBarIcon: ikonTab("time") }} />
-        <Tab.Screen name="Izin" component={IzinScreen} options={{ title: "Izin / Cuti", tabBarIcon: ikonTab("document-text") }} />
         {bisaSetujui && (
           <Tab.Screen name="Persetujuan" component={PersetujuanScreen} options={{ tabBarIcon: ikonTab("checkmark-done") }} />
         )}
         {bisaGudang && (
           <Tab.Screen name="Gudang" component={GudangScreen} options={{ tabBarIcon: ikonTab("cube") }} />
         )}
-        <Tab.Screen name="Akun" options={{ tabBarIcon: ikonTab("person") }}>
-          {() => <AkunScreen user={user} onLogout={onLogout} />}
+        <Tab.Screen name="Lainnya" options={{ headerShown: false, tabBarIcon: ikonTab("menu") }}>
+          {() => <LainnyaStack user={user} onLogout={onLogout} />}
         </Tab.Screen>
       </Tab.Navigator>
     </IzinContext.Provider>
