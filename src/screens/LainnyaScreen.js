@@ -1,6 +1,6 @@
 import { Ionicons } from "@expo/vector-icons";
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { Kartu } from "../components/ui";
+import { Alert, ScrollView, Text, TouchableOpacity, View } from "react-native";
+import { Kartu, Tombol } from "../components/ui";
 import { warna } from "../theme";
 
 function Baris({ ikon, judul, deskripsi, onPress }) {
@@ -18,7 +18,7 @@ function Baris({ ikon, judul, deskripsi, onPress }) {
   );
 }
 
-export default function LainnyaScreen({ navigation }) {
+export default function LainnyaScreen({ navigation, onLogout }) {
   return (
     <ScrollView style={{ flex: 1, backgroundColor: warna.latar }} contentContainerStyle={{ paddingTop: 12 }}>
       <Kartu>
@@ -27,6 +27,14 @@ export default function LainnyaScreen({ navigation }) {
         <Baris ikon="briefcase-outline" judul="Proyek" deskripsi="Progres, milestone, dan dokumen" onPress={() => navigation.navigate("Proyek")} />
         <Baris ikon="person-circle-outline" judul="Akun saya" deskripsi="Profil dan keluar" onPress={() => navigation.navigate("Akun")} />
       </Kartu>
+      <View style={{ marginHorizontal: 16, marginTop: 4 }}>
+        <Tombol
+          label="Keluar"
+          ikon="log-out-outline"
+          varian="garis"
+          onPress={() => Alert.alert("Keluar", "Yakin ingin keluar?", [{ text: "Batal", style: "cancel" }, { text: "Keluar", style: "destructive", onPress: onLogout }])}
+        />
+      </View>
     </ScrollView>
   );
 }

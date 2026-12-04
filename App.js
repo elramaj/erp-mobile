@@ -50,7 +50,9 @@ const opsiHeader = {
 function LainnyaStack({ user, onLogout }) {
   return (
     <LainnyaNav.Navigator screenOptions={opsiHeader}>
-      <LainnyaNav.Screen name="LainnyaMenu" component={LainnyaScreen} options={{ title: "Lainnya" }} />
+      <LainnyaNav.Screen name="LainnyaMenu" options={{ title: "Lainnya" }}>
+        {(props) => <LainnyaScreen {...props} onLogout={onLogout} />}
+      </LainnyaNav.Screen>
       <LainnyaNav.Screen name="Izin" component={IzinScreen} options={{ title: "Izin / Cuti" }} />
       <LainnyaNav.Screen name="Reimburse" component={ReimburseScreen} />
       <LainnyaNav.Screen name="Proyek" component={ProyekScreen} />
@@ -89,7 +91,7 @@ function MainTabs({ onLogout, user, izin }) {
         }}
       >
         <Tab.Screen name="Beranda" options={{ headerShown: false, tabBarIcon: ikonTab("home") }}>
-          {(props) => <BerandaScreen {...props} user={user} />}
+          {(props) => <BerandaScreen {...props} user={user} onLogout={onLogout} />}
         </Tab.Screen>
         <Tab.Screen name="Absensi" component={AbsensiScreen} options={{ tabBarIcon: ikonTab("time") }} />
         {bisaSetujui && (
