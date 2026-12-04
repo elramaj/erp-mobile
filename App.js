@@ -55,7 +55,7 @@ function MainTabs({ onLogout, user, izin }) {
             paddingTop: 8,
             height: 64 + insets.bottom,
           },
-          tabBarLabelStyle: { fontSize: 11, fontWeight: "600" },
+          tabBarLabelStyle: { fontSize: 10, fontWeight: "600" },
           headerStyle: { backgroundColor: "#dc2626" },
           headerTintColor: "white",
           headerTitleStyle: { fontWeight: "800" },

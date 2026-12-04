@@ -12,7 +12,7 @@ export default function CameraCapture({ mode, cameraRef, onCapture, onCancel }) 
           <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }}>
             <Ionicons name="camera-outline" size={18} color="white" />
             <Text style={styles.cameraTitle}>
-              {mode === "checkin" ? "Foto Check-In" : "Foto Check-Out"}
+              {mode === "checkin" ? "Foto Absen Masuk" : "Foto Absen Pulang"}
             </Text>
           </View>
           <View style={styles.faceGuide} />

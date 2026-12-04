@@ -1,12 +1,10 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "@react-navigation/native";
 import { useCameraPermissions } from "expo-camera";
-import { useCallback, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   FlatList,
-  RefreshControl,
   ScrollView,
   Text,
   TextInput,
@@ -24,7 +22,6 @@ export default function GudangScreen() {
   const [tab, setTab] = useState("list");
   const [barang, setBarang] = useState([]);
   const [loading, setLoading] = useState(true);
-  const [refreshing, setRefreshing] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [scanMode, setScanMode] = useState(null); // 'cari' | 'sn'
   const [scanResult, setScanResult] = useState(null);
@@ -51,11 +48,9 @@ export default function GudangScreen() {
   const [submitting, setSubmitting] = useState(false);
   const lastScanned = useRef(null);
 
-  useFocusEffect(
-    useCallback(() => {
-      loadBarang();
-    }, [])
-  );
+  useEffect(() => {
+    loadBarang();
+  }, []);
 
   const loadBarang = async () => {
     setLoading(true);
@@ -63,21 +58,9 @@ export default function GudangScreen() {
       const res = await api("/gudang");
       if (res.success) setBarang(res.data);
     } catch (err) {
-      Alert.alert("Error", "Gagal memuat data barang!");
+      Alert.alert("Kesalahan", "Gagal memuat data barang!");
     } finally {
       setLoading(false);
-    }
-  };
-
-  const onRefresh = async () => {
-    setRefreshing(true);
-    try {
-      const res = await api("/gudang");
-      if (res.success) setBarang(res.data);
-    } catch (err) {
-      Alert.alert("Error", "Gagal memuat data barang!");
-    } finally {
-      setRefreshing(false);
     }
   };
 
@@ -142,7 +125,7 @@ export default function GudangScreen() {
         setScanResult(res);
         setShowResultModal(true);
       } catch (err) {
-        Alert.alert("Error", "Gagal memproses scan!");
+        Alert.alert("Kesalahan", "Gagal memproses scan!");
       }
     }
 
@@ -171,11 +154,11 @@ export default function GudangScreen() {
 
   const submitMasuk = async () => {
     if (!selectedBarang) {
-      Alert.alert("Error", "Pilih barang dulu!");
+      Alert.alert("Kesalahan", "Pilih barang dulu!");
       return;
     }
     if (!formMasuk.jumlah) {
-      Alert.alert("Error", "Jumlah wajib diisi!");
+      Alert.alert("Kesalahan", "Jumlah wajib diisi!");
       return;
     }
     if (
@@ -183,7 +166,7 @@ export default function GudangScreen() {
       formMasuk.serial_numbers.length != formMasuk.jumlah
     ) {
       Alert.alert(
-        "Error",
+        "Kesalahan",
         `Jumlah SN (${formMasuk.serial_numbers.length}) harus sama dengan jumlah barang (${formMasuk.jumlah})!`,
       );
       return;
@@ -214,7 +197,7 @@ export default function GudangScreen() {
         Alert.alert("Gagal", res.message);
       }
     } catch (err) {
-      Alert.alert("Error", "Gagal menyimpan stok masuk!");
+      Alert.alert("Kesalahan", "Gagal menyimpan stok masuk!");
     } finally {
       setSubmitting(false);
     }
@@ -222,11 +205,11 @@ export default function GudangScreen() {
 
   const submitKeluar = async () => {
     if (!selectedBarang) {
-      Alert.alert("Error", "Pilih barang dulu!");
+      Alert.alert("Kesalahan", "Pilih barang dulu!");
       return;
     }
     if (!formKeluar.jumlah) {
-      Alert.alert("Error", "Jumlah wajib diisi!");
+      Alert.alert("Kesalahan", "Jumlah wajib diisi!");
       return;
     }
 
@@ -257,7 +240,7 @@ export default function GudangScreen() {
         Alert.alert("Gagal", res.message);
       }
     } catch (err) {
-      Alert.alert("Error", "Gagal menyimpan stok keluar!");
+      Alert.alert("Kesalahan", "Gagal menyimpan stok keluar!");
     } finally {
       setSubmitting(false);
     }
@@ -388,14 +371,6 @@ export default function GudangScreen() {
           ListEmptyComponent={
             <Text style={styles.emptyText}>Tidak ada barang ditemukan</Text>
           }
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={onRefresh}
-              colors={["#dc2626"]}
-              tintColor="#dc2626"
-            />
-          }
         />
       )}
     </View>
@@ -413,8 +388,7 @@ export default function GudangScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={{ height: 44, marginBottom: 16 }}
-        contentContainerStyle={{ alignItems: "center" }}
+        style={{ marginBottom: 16 }}
       >
         {barang.map((b) => (
           <TouchableOpacity
@@ -599,8 +573,7 @@ export default function GudangScreen() {
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        style={{ height: 44, marginBottom: 16 }}
-        contentContainerStyle={{ alignItems: "center" }}
+        style={{ marginBottom: 16 }}
       >
         {barang.map((b) => (
           <TouchableOpacity

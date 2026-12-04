@@ -51,7 +51,7 @@ export default function IzinScreen() {
       const res = await api("/izin");
       if (res.success) setRiwayat(res.data);
     } catch (err) {
-      Alert.alert("Error", "Gagal memuat riwayat izin!");
+      Alert.alert("Kesalahan", "Gagal memuat riwayat izin!");
     } finally {
       setLoading(false);
     }
@@ -61,12 +61,12 @@ export default function IzinScreen() {
 
   const submitIzin = async () => {
     if (!form.alasan.trim()) {
-      Alert.alert("Error", "Alasan wajib diisi!");
+      Alert.alert("Kesalahan", "Alasan wajib diisi!");
       return;
     }
     if (form.tanggal_selesai < form.tanggal_mulai) {
       Alert.alert(
-        "Error",
+        "Kesalahan",
         "Tanggal selesai tidak boleh sebelum tanggal mulai!",
       );
       return;
@@ -118,7 +118,7 @@ export default function IzinScreen() {
         Alert.alert("Gagal", res.message);
       }
     } catch (err) {
-      Alert.alert("Error", "Gagal mengirim pengajuan izin!");
+      Alert.alert("Kesalahan", "Gagal mengirim pengajuan izin!");
     } finally {
       setSubmitting(false);
     }

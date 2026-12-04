@@ -24,7 +24,7 @@ export default function LoginScreen({ onLoginSuccess }) {
 
   const handleLogin = async () => {
     if (!email || !password) {
-      Alert.alert("Error", "Email dan password wajib diisi!");
+      Alert.alert("Kesalahan", "Email dan kata sandi wajib diisi!");
       return;
     }
 
@@ -36,11 +36,11 @@ export default function LoginScreen({ onLoginSuccess }) {
         await AsyncStorage.setItem("user", JSON.stringify(res.user));
         onLoginSuccess();
       } else {
-        Alert.alert("Login Gagal", res.message || "Email atau password salah!");
+        Alert.alert("Gagal Masuk", res.message || "Email atau kata sandi salah!");
       }
     } catch (err) {
       Alert.alert(
-        "Error",
+        "Kesalahan",
         "Tidak bisa terhubung ke server. Cek koneksi internet!",
       );
     } finally {
@@ -81,7 +81,7 @@ export default function LoginScreen({ onLoginSuccess }) {
             autoCapitalize="none"
           />
 
-          <Text style={styles.label}>Password</Text>
+          <Text style={styles.label}>Kata Sandi</Text>
           <View style={styles.passwordContainer}>
             <TextInput
               style={styles.passwordInput}

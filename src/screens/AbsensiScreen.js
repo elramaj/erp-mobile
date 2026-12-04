@@ -61,7 +61,7 @@ export default function AbsensiScreen() {
         setLokasiKantor(res.lokasi_kantor);
       }
     } catch (err) {
-      Alert.alert("Error", "Gagal memuat data absensi!");
+      Alert.alert("Kesalahan", "Gagal memuat data absensi!");
     } finally {
       setLoading(false);
     }
@@ -87,7 +87,7 @@ export default function AbsensiScreen() {
       setFoto(photo);
       setShowCamera(false);
     } catch (err) {
-      Alert.alert("Error", "Gagal mengambil foto!");
+      Alert.alert("Kesalahan", "Gagal mengambil foto!");
     }
   };
 
@@ -100,11 +100,11 @@ export default function AbsensiScreen() {
 
   const submitAbsensi = async () => {
     if (!foto) {
-      Alert.alert("Error", "Foto selfie wajib diambil!");
+      Alert.alert("Kesalahan", "Foto selfie wajib diambil!");
       return;
     }
     if (tipeAbsensi === "visit" && mode === "checkin" && !namaTujuan.trim()) {
-      Alert.alert("Error", "Nama tujuan visit wajib diisi!");
+      Alert.alert("Kesalahan", "Nama tujuan kunjungan wajib diisi!");
       return;
     }
 
@@ -152,7 +152,7 @@ export default function AbsensiScreen() {
         Alert.alert("Gagal", res.message);
       }
     } catch (err) {
-      Alert.alert("Error", "Gagal menyimpan absensi!");
+      Alert.alert("Kesalahan", "Gagal menyimpan absensi!");
     } finally {
       setSubmitting(false);
     }
@@ -187,7 +187,7 @@ export default function AbsensiScreen() {
         <View style={{ flexDirection: "row", alignItems: "center", gap: 8, marginBottom: 4 }}>
           <Ionicons name="checkmark-circle" size={22} color="#111827" />
           <Text style={styles.sectionTitle}>
-            {mode === "checkin" ? "Konfirmasi Check-In" : "Konfirmasi Check-Out"}
+            {mode === "checkin" ? "Konfirmasi Absen Masuk" : "Konfirmasi Absen Pulang"}
           </Text>
         </View>
 
@@ -232,7 +232,7 @@ export default function AbsensiScreen() {
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Ionicons name="car" size={18} color="#7c3aed" />
               <Text style={{ fontSize: 15, fontWeight: "700", color: "#7c3aed" }}>
-                Visit Baru
+                Kunjungan Baru
               </Text>
             </View>
           </View>
@@ -241,7 +241,7 @@ export default function AbsensiScreen() {
         {/* Nama tujuan visit */}
         {mode === "checkin" && tipeAbsensi === "visit" && (
           <View style={styles.card}>
-            <Text style={styles.cardLabel}>Nama Tujuan Visit *</Text>
+            <Text style={styles.cardLabel}>Nama Tujuan Kunjungan *</Text>
             <TextInput
               style={styles.inputField}
               placeholder="Contoh: Dinas Pendidikan Kab. X"
@@ -330,7 +330,7 @@ export default function AbsensiScreen() {
               <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}>
                 <Ionicons name="checkmark-circle" size={18} color="white" />
                 <Text style={styles.btnSubmitText}>
-                  {mode === "checkin" ? "Check-In Sekarang" : "Check-Out Sekarang"}
+                  {mode === "checkin" ? "Absen Masuk Sekarang" : "Absen Pulang Sekarang"}
                 </Text>
               </View>
             )}
@@ -536,7 +536,7 @@ export default function AbsensiScreen() {
                   Alert.alert("Gagal", pesan ?? r.message ?? "Gagal mengajukan lembur");
                 }
               } catch (e) {
-                Alert.alert("Error", "Gagal mengajukan lembur");
+                Alert.alert("Kesalahan", "Gagal mengajukan lembur");
               } finally {
                 setKirimLembur(false);
               }
@@ -560,7 +560,7 @@ export default function AbsensiScreen() {
           >
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }}>
               <Ionicons name="camera" size={20} color="white" />
-              <Text style={styles.btnCheckinText}>Check-In Sekarang</Text>
+              <Text style={styles.btnCheckinText}>Absen Masuk Sekarang</Text>
             </View>
             <Text style={styles.btnCheckinSub}>
               Ambil foto selfie untuk absen masuk
@@ -574,7 +574,7 @@ export default function AbsensiScreen() {
           >
             <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8 }}>
               <Ionicons name="camera" size={20} color="white" />
-              <Text style={styles.btnCheckinText}>Check-Out Sekarang</Text>
+              <Text style={styles.btnCheckinText}>Absen Pulang Sekarang</Text>
             </View>
             <Text style={styles.btnCheckinSub}>
               Ambil foto selfie untuk absen pulang
@@ -600,7 +600,7 @@ export default function AbsensiScreen() {
         >
           <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
             <Ionicons name="car" size={18} color="white" />
-            <Text style={styles.btnVisitText}>+ Tambah Visit Baru</Text>
+            <Text style={styles.btnVisitText}>+ Tambah Kunjungan Baru</Text>
           </View>
           <Text style={styles.btnVisitSub}>
             {visitHariIni.length > 0
@@ -627,7 +627,7 @@ export default function AbsensiScreen() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <Text style={styles.visitNama}>
-                    {v.nama_tujuan ?? "Visit"}
+                    {v.nama_tujuan ?? "Kunjungan"}
                   </Text>
                   <Text style={styles.visitWaktu}>
                     Masuk: {v.jam_masuk}

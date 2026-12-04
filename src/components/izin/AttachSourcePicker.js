@@ -45,7 +45,7 @@ export default function AttachSourcePicker({
             <View style={{ flex: 1 }}>
               <Text style={styles.attachOptionLabel}>Pilih Dokumen PDF</Text>
               <Text style={styles.attachOptionDesc}>
-                Upload surat dokter atau dokumen PDF
+                Unggah surat dokter atau dokumen PDF
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={16} color="#9ca3af" />

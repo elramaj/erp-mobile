@@ -54,7 +54,7 @@ export default function BerandaScreen({ user, navigation }) {
         {absensi ? (
           <>
             <Baris label="Masuk" nilai={absensi.jam_masuk ?? "-"} warnaNilai={warna.sukses} />
-            <Baris label="Pulang" nilai={absensi.jam_keluar ?? "Belum check-out"} />
+            <Baris label="Pulang" nilai={absensi.jam_keluar ?? "Belum absen pulang"} />
             <View style={{ marginTop: 6, flexDirection: "row", gap: 6, flexWrap: "wrap" }}>
               <Lencana teks={absensi.status === "terlambat" ? "Terlambat" : "Hadir"} warnaKey={absensi.status === "terlambat" ? "kuning" : "hijau"} />
               {absensi.status_persetujuan === "menunggu" && <Lencana teks="Menunggu persetujuan" warnaKey="kuning" />}

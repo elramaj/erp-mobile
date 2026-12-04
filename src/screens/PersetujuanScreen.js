@@ -23,7 +23,7 @@ function ItemPersetujuan({ item, onSelesai }) {
       if (r.success) onSelesai();
       else Alert.alert("Gagal", r.message ?? "Gagal menyimpan keputusan");
     } catch (e) {
-      Alert.alert("Error", "Gagal menyimpan keputusan");
+      Alert.alert("Kesalahan", "Gagal menyimpan keputusan");
     } finally {
       setKirim(false);
     }
@@ -89,7 +89,7 @@ export default function PersetujuanScreen() {
       if (r.success) setData(r.data);
       else Alert.alert("Gagal", r.message ?? "Tidak bisa memuat antrian");
     } catch (e) {
-      Alert.alert("Error", "Gagal memuat antrian persetujuan");
+      Alert.alert("Kesalahan", "Gagal memuat antrian persetujuan");
     } finally {
       setMemuat(false);
     }

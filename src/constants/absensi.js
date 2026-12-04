@@ -8,7 +8,7 @@ export const TIPE_ABSENSI = [
   {
     key: "visit",
     icon: "car-outline",
-    label: "Visit",
+    label: "Kunjungan",
     desc: "Kunjungan ke lokasi",
   },
   { key: "wfh", icon: "home-outline", label: "WFH", desc: "Kerja dari rumah" },
