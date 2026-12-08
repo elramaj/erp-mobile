@@ -57,15 +57,20 @@ export default function BerandaScreen({ user, navigation, onLogout }) {
       refreshControl={<RefreshControl refreshing={memuat} onRefresh={muat} />}
     >
       <View style={{ backgroundColor: warna.utama, paddingHorizontal: 20, paddingTop: insets.top + 16, paddingBottom: 36, borderBottomLeftRadius: 24, borderBottomRightRadius: 24, marginBottom: -20 }}>
-        <TouchableOpacity
-          onPress={() => Alert.alert("Keluar", "Yakin ingin keluar?", [{ text: "Batal", style: "cancel" }, { text: "Keluar", style: "destructive", onPress: onLogout }])}
-          style={{ position: "absolute", right: 16, top: insets.top + 12, width: 38, height: 38, borderRadius: 19, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" }}
-        >
-          <Ionicons name="log-out-outline" size={20} color="white" />
-        </TouchableOpacity>
-        <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 13 }}>{sapa()},</Text>
-        <Text style={{ color: "white", fontSize: 22, fontWeight: "800" }}>{user?.name}</Text>
-        <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, marginTop: 2 }}>{user?.company ?? "-"} · {user?.role ?? ""}</Text>
+        <View style={{ flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between" }}>
+          <View style={{ flex: 1, paddingRight: 12 }}>
+            <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 13 }}>{sapa()},</Text>
+            <Text style={{ color: "white", fontSize: 22, fontWeight: "800" }}>{user?.name}</Text>
+            <Text style={{ color: "rgba(255,255,255,0.85)", fontSize: 12, marginTop: 2 }}>{user?.company ?? "-"} · {user?.role ?? ""}</Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => Alert.alert("Keluar", "Yakin ingin keluar?", [{ text: "Batal", style: "cancel" }, { text: "Keluar", style: "destructive", onPress: onLogout }])}
+            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: "rgba(255,255,255,0.2)", alignItems: "center", justifyContent: "center" }}
+          >
+            <Ionicons name="log-out-outline" size={22} color="white" />
+          </TouchableOpacity>
+        </View>
       </View>
 
       {antrian !== null && (

@@ -88,7 +88,7 @@ export default function ProyekDetailScreen({ route }) {
         <Text style={{ color: warna.teksRedup, fontSize: 12, marginBottom: 8 }}>{[p.kode, p.klien].filter(Boolean).join(" · ")}</Text>
         <Lencana teks={labelStatus} warnaKey={wk} />
         <View style={{ marginVertical: 10 }}><BarProgres nilai={p.progress} /></View>
-        <Baris label="Progres" nilai={`${p.progress}%`} />
+        <Baris label="Progres" nilai={`${p.progress}% (${p.milestone_selesai ?? 0} dari ${p.milestone_total ?? 0} milestone selesai)`} />
         {p.tanggal_mulai ? <Baris label="Mulai" nilai={p.tanggal_mulai} /> : null}
         {p.deadline ? <Baris label="Tenggat" nilai={p.deadline} /> : null}
         {p.deskripsi ? <Text style={{ marginTop: 8, color: warna.teksSedang, fontSize: 13 }}>{p.deskripsi}</Text> : null}

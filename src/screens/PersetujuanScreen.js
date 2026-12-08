@@ -84,9 +84,14 @@ function ItemPersetujuan({ item, onSelesai }) {
 function KeputusanForm({ endpoint, onSelesai }) {
   const [catatan, setCatatan] = useState("");
   const [kirim, setKirim] = useState(false);
+  const [galat, setGalat] = useState("");
 
   const putuskan = async (setuju) => {
-    if (!setuju && catatan.trim().length < 3) return Alert.alert("Catatan wajib", "Isi catatan bila menolak.");
+    if (!setuju && catatan.trim().length < 3) {
+      setGalat("Catatan wajib diisi bila menolak.");
+      return Alert.alert("Catatan wajib", "Isi catatan bila menolak.");
+    }
+    setGalat("");
     setKirim(true);
     try {
       const r = await api(endpoint, "POST", { keputusan: setuju ? "setuju" : "tolak", catatan });
@@ -103,10 +108,11 @@ function KeputusanForm({ endpoint, onSelesai }) {
     <>
       <TextInput
         value={catatan}
-        onChangeText={setCatatan}
+        onChangeText={(v) => { setCatatan(v); if (galat) setGalat(""); }}
         placeholder="Catatan (wajib bila menolak)"
-        style={{ borderWidth: 1, borderColor: warna.garis, borderRadius: 8, padding: 8, marginVertical: 10 }}
+        style={{ borderWidth: 1, borderColor: galat ? warna.bahaya : warna.garis, borderRadius: 8, padding: 8, marginTop: 10, marginBottom: galat ? 4 : 10 }}
       />
+      {galat ? <Text style={{ color: warna.bahaya, fontSize: 12, marginBottom: 8 }}>{galat}</Text> : null}
       <View style={{ flexDirection: "row", gap: 8 }}>
         <Tombol label="Tolak" varian="garis" onPress={() => putuskan(false)} disabled={kirim} style={{ flex: 1 }} />
         <Tombol label="Setujui" varian="sukses" onPress={() => putuskan(true)} loading={kirim} style={{ flex: 1 }} />
